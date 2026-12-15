@@ -46,6 +46,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 canvas.drag{cursor:grabbing}
 .hint{position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);font-size:13px;color:var(--mute);pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .hint .m{display:none}
+.piano{position:absolute;left:12px;right:12px;bottom:10px;max-width:660px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;box-shadow:0 6px 22px rgba(0,0,0,.14)}
+.piano[hidden]{display:none}
+.pcap{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.pcap button{width:36px;height:36px;border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:var(--mute)}
+.piano svg{width:100%;height:auto;display:block;cursor:pointer}
+.piano .w{fill:#fff;stroke:#8a93a3}
+.piano .b{fill:#1b1f2a;stroke:#1b1f2a}
+.piano rect.on{fill:var(--acc);stroke:var(--acc)}
+.piano text{font:600 10px Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:#fff}
+.piano text.lc{fill:#8a93a3;font-weight:500}
+.piano text.lb{font-size:8.5px}
+#pianoBtn{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+#pianoBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hint.gone{display:none}
 aside{width:370px;flex:none;background:var(--panel);border-left:1px solid var(--line);padding:18px calc(18px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 18px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
 .more{display:flex;flex-direction:column;gap:20px}
@@ -73,6 +86,21 @@ h3{font-size:19px;margin-bottom:8px}
 select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
 #pType{flex:1}
 .opts{display:flex;flex-direction:column;gap:6px}
+.plr{display:none;gap:6px;margin-top:10px;flex-wrap:wrap}
+.plr.on{display:flex}
+.plr button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.plr button b{color:var(--acc);margin-right:4px}
+.fret{width:100%;height:auto;display:block}
+.fret line{stroke:var(--mute);stroke-width:1}
+.fret .nut{stroke:var(--ink);stroke-width:4}
+.fret .str{stroke-width:1.2}
+.fret .in{fill:var(--line)}
+.fret .n{fill:var(--acc)}
+.fret .r{fill:var(--ink)}
+.fret text{font:600 10px Inter,system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.fret text.tr{fill:var(--bg)}
+.fret text.num{fill:var(--mute);font-weight:500}
+#kSel{width:100%}
 .opts label{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
 .opts input{width:20px;height:20px;accent-color:var(--acc)}
 details{font-size:14px;color:var(--mute)}
@@ -90,24 +118,28 @@ aside.open .more{display:flex}
 #alt{margin-top:2px;min-height:0}
 .chips{margin-top:8px;gap:5px}
 .chip{min-height:40px;padding:2px 12px}
-.hint .d{display:none}.hint .m{display:inline}.hint{bottom:22px}
+.hint .d{display:none}.hint .m{display:inline}.hint{bottom:22px}.piano{bottom:22px;left:8px;right:8px}#pianoBtn{width:48px;height:48px}
 }
 </style>
 <main>
 <div id="wrap"><canvas id="cv" aria-label="Red de notas (Tonnetz)"></canvas>
-<div class="hint" id="hint"><span class="d">Arrastrá para moverte · rueda o pellizco para zoom · tocá una nota para sumarla · tocá un triángulo para elegir ese acorde · clic derecho o mantener apretado una nota = tónica</span><span class="m">Tocá un triángulo o una nota · mantené apretada una nota para hacerla tónica · pellizcá para zoom</span></div></div>
+<div class="hint" id="hint"><span class="d">Arrastrá para moverte · rueda o pellizco para zoom · tocá una nota para sumarla · tocá un triángulo para elegir ese acorde · clic derecho o mantener apretado una nota = tónica</span><span class="m">Tocá un triángulo o una nota · mantené apretada una nota para hacerla tónica · pellizcá para zoom</span></div>
+<div class="piano" id="pianoBox" hidden><div class="pcap"><span id="pianoCap"></span><button id="pianoX" type="button" aria-label="Cerrar el piano">×</button></div><svg id="piano" role="img" aria-label="Teclado de piano con las notas del acorde"></svg></div></div>
 <aside id="panel">
 <button class="grab" id="grab" type="button" aria-expanded="false" aria-label="Mostrar más opciones"></button>
 <section>
 <div class="lbl" id="ctx">Tocá notas o triángulos en la red</div>
-<div class="nrow"><h2 id="name">—</h2><button id="play" type="button" aria-label="Tocar el acorde">▶</button></div>
+<div class="nrow"><h2 id="name">—</h2><button id="pianoBtn" type="button" aria-pressed="false" aria-label="Ver el acorde en el piano" title="Ver en el piano"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M8.8 4.5v15M15.2 4.5v15"/><rect x="6.6" y="4.5" width="3.6" height="8" fill="currentColor" stroke="none"/><rect x="13.8" y="4.5" width="3.6" height="8" fill="currentColor" stroke="none"/></svg></button><button id="play" type="button" aria-label="Tocar el acorde">▶</button></div>
 <p id="alt"></p>
 <div class="chips" id="chips"></div>
+<div class="plr" id="plr"><button type="button" data-t="P" title="Paralelo: cambia la 3ra"></button><button type="button" data-t="R" title="Relativo"></button><button type="button" data-t="L" title="Sensible"></button></div>
 </section>
 <div class="more">
 <p class="tip" id="tip"></p>
 <div class="btns"><button id="undo" type="button">Deshacer</button><button id="clear" type="button">Limpiar</button><button id="center" type="button">Centrar en C</button></div>
+<section><h3>En la guitarra</h3><svg id="fret" class="fret" viewBox="0 0 498 150" role="img" aria-label="Diapasón con las notas elegidas"></svg></section>
 <section><h3>Otras lecturas</h3><ol class="reads" id="reads"><li class="empty">Todavía no hay notas.</li></ol></section>
+<section><h3>Tonalidad</h3><select id="kSel" aria-label="Tonalidad"></select><p class="tip">Atenúa lo que queda fuera de la escala y numera los acordes de la tonalidad (I, ii, iii…).</p></section>
 <section><h3>Dibujar una forma</h3><div class="row"><select id="pRoot" aria-label="Tónica"></select><select id="pType" aria-label="Tipo de acorde"></select><button id="pGo" type="button">Dibujar</button></div></section>
 <section class="opts">
 <label><input type="checkbox" id="oGhost" checked> Resaltar las repeticiones de las notas</label>
@@ -118,6 +150,7 @@ aside.open .more{display:flex}
 <li>Cada nota aparece infinitas veces. Las notas que tocás forman la <b>forma</b> del acorde: las líneas rojas unen notas vecinas y los triángulos rellenos son tríadas completas.</li>
 <li>Tocar un triángulo elige ese acorde y fija su tónica. Después sumás notas y el nombre se arma relativo a esa tónica (Cmaj7, Cmaj9, Cmaj13…).</li>
 <li>Sin tónica fijada, el panel muestra la lectura más simple y las demás posibles.</li>
+<li><b>P, L y R</b> (transformaciones de Riemann) voltean el triángulo a un vecino que comparte dos notas: P cambia la 3ra (C↔Cm), R va al relativo (C↔Am) y L mueve la fundamental medio tono (C↔Em). También con las teclas P, L y R.</li>
 <li>Tocá una nota del panel o de “Otras lecturas” para cambiar la tónica. Con Shift + clic en un triángulo lo sumás sin borrar lo anterior.</li>
 </ul></details>
 </div>
@@ -131,6 +164,7 @@ const TYPES=[['Mayor',[0,4,7]],['Menor',[0,3,7]],['Disminuido',[0,3,6]],['Aument
 const PAL={light:{bg:'#ffffff',ink:'#1b1f2a',mute:'#8a93a3',line:'#cfd4dd',maj:'#fff0de',min:'#e7f0fb',majT:'#a0601f',minT:'#2f5f93',node:'#ffffff',acc:'#e4402f',accS:'rgba(228,64,47,.13)',triS:'rgba(228,64,47,.32)',rootF:'#1b1f2a',rootT:'#ffffff'},
 dark:{bg:'#11141b',ink:'#e9ecf2',mute:'#6b7486',line:'#353c4b',maj:'#2a2219',min:'#18243a',majT:'#f0b980',minT:'#9cc4f0',node:'#1a1f29',acc:'#ff6a4d',accS:'rgba(255,106,77,.16)',triS:'rgba(255,106,77,.36)',rootF:'#e9ecf2',rootT:'#11141b'}};
 const R3=Math.sqrt(3)/2;
+const ROM=['I','II','III','IV','V','VI','VII'];
 const md=(n,m)=>((n%m)+m)%m;
 const pcOf=(a,b)=>md(7*a+4*b,12);
 const key=(a,b)=>a+','+b;
@@ -138,7 +172,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),wrap=$('wrap');
 let W=0,H=0,dpr=1,ready=false;
 const view={ox:0,oy:0,S:84};
-let sel=new Map(),root=null;
+let sel=new Map(),root=null,keyS=-1,trail=[];
 const hist=[];
 let center0=[0,0];
 
@@ -204,6 +238,9 @@ function readings(set){
   return [...set].map(r=>analyze(r,set)).sort((x,y)=>x.score-y.score||order.indexOf(x.root)-order.indexOf(y.root));
 }
 const pcs=()=>new Set([...sel.values()].map(([a,b])=>pcOf(a,b)));
+function scaleArr(){if(keyS<0)return null;const r=keyS%12;return(keyS<12?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10]).map(i=>(r+i)%12)}
+const cen=ns=>{let a=0,b=0;ns.forEach(n=>{a+=n[0];b+=n[1]});return[a/ns.length,b/ns.length]};
+function pushTrail(){if(!sel.size)return;trail.push(cen([...sel.values()]));if(trail.length>24)trail.shift()}
 
 /* ---------- geometría ---------- */
 const toX=(a,b)=>view.ox+(a+b/2)*view.S;
@@ -229,18 +266,27 @@ function draw(){
   const P=PAL[dark()?'dark':'light'],S=view.S;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);
-  const set=pcs(),ghost=$('oGhost').checked,triL=$('oTri').checked&&S>58;
+  const set=pcs(),ghost=$('oGhost').checked,triL=$('oTri').checked&&S>58,sa=scaleArr(),scl=sa&&new Set(sa);
+  const rfont=`500 ${Math.round(S*.13)}px Inter,system-ui,sans-serif`;
   const isSel=(a,b)=>sel.has(key(a,b));
   ctx.textAlign='center';ctx.textBaseline='middle';
   const tfont=`600 ${Math.round(S*.17)}px Inter,system-ui,sans-serif`;
   function tri(p,rp,maj){
     const xs=p.map(([a,b])=>[toX(a,b),toY(a,b)]);
+    const t0=maj?[0,4,7]:[0,3,7],inK=!scl||t0.every(i=>scl.has((rp+i)%12));
+    ctx.globalAlpha=inK?1:.3;
     ctx.beginPath();ctx.moveTo(xs[0][0],xs[0][1]);ctx.lineTo(xs[1][0],xs[1][1]);ctx.lineTo(xs[2][0],xs[2][1]);ctx.closePath();
     ctx.fillStyle=maj?P.maj:P.min;ctx.fill();
     const t=maj?[0,4,7]:[0,3,7];
     if(p.every(q=>isSel(q[0],q[1]))){ctx.fillStyle=P.triS;ctx.fill()}
     else if(ghost&&t.every(i=>set.has((rp+i)%12))){ctx.fillStyle=P.accS;ctx.fill()}
-    if(triL){ctx.font=tfont;ctx.fillStyle=maj?P.majT:P.minT;ctx.fillText(N[rp]+(maj?'':'m'),(xs[0][0]+xs[1][0]+xs[2][0])/3,(xs[0][1]+xs[1][1]+xs[2][1])/3)}
+    if(triL){
+      const cx=(xs[0][0]+xs[1][0]+xs[2][0])/3,cy=(xs[0][1]+xs[1][1]+xs[2][1])/3;
+      ctx.font=tfont;ctx.fillStyle=maj?P.majT:P.minT;
+      if(scl&&inK){ctx.fillText(N[rp]+(maj?'':'m'),cx,cy-S*.07);const d=ROM[sa.indexOf(rp)];ctx.font=rfont;ctx.fillText(maj?d:d.toLowerCase(),cx,cy+S*.11)}
+      else ctx.fillText(N[rp]+(maj?'':'m'),cx,cy);
+    }
+    ctx.globalAlpha=1;
   }
   each((a,b)=>{tri([[a,b],[a+1,b],[a,b+1]],pcOf(a,b),true);tri([[a+1,b],[a,b+1],[a+1,b+1]],pcOf(a,b+1),false)});
   ctx.strokeStyle=P.line;ctx.lineWidth=1;ctx.beginPath();
@@ -249,22 +295,32 @@ function draw(){
   ctx.strokeStyle=P.acc;ctx.lineWidth=Math.max(3,S*.065);ctx.lineCap='round';ctx.beginPath();
   for(const[a,b]of sel.values())for(const[da,db]of[[1,0],[0,1],[1,-1]])if(isSel(a+da,b+db)){ctx.moveTo(toX(a,b),toY(a,b));ctx.lineTo(toX(a+da,b+db),toY(a+da,b+db))}
   ctx.stroke();
+  if(trail.length>1){
+    ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle=P.ink;ctx.globalAlpha=.5;ctx.lineWidth=2.5;ctx.beginPath();
+    trail.forEach(([a,b],i)=>{const x=toX(a,b),y=toY(a,b);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=P.ink;
+    trail.forEach(([a,b],i)=>{ctx.beginPath();ctx.arc(toX(a,b),toY(a,b),i===trail.length-1?6:4,0,Math.PI*2);ctx.fill()});ctx.restore();
+  }
   const r=Math.max(9,S*.2);
   ctx.font=`600 ${Math.round(r*.82)}px Inter,system-ui,sans-serif`;
   each((a,b)=>{
     const x=toX(a,b),y=toY(a,b),p=pcOf(a,b),s=isSel(a,b),g=!s&&ghost&&set.has(p),isR=p===root;
+    ctx.globalAlpha=scl&&!s&&!scl.has(p)?.3:1;
     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
     if(s){ctx.fillStyle=isR?P.rootF:P.acc;ctx.fill();if(isR){ctx.lineWidth=3;ctx.strokeStyle=P.acc;ctx.stroke()}ctx.fillStyle=isR?P.rootT:'#ffffff'}
     else{ctx.fillStyle=P.node;ctx.fill();ctx.lineWidth=g?2.5:1.2;ctx.strokeStyle=g?P.acc:P.mute;ctx.stroke();ctx.fillStyle=g?P.acc:P.ink}
     if(S>30)ctx.fillText(N[p],x,y+.5);
   });
+  ctx.globalAlpha=1;
 }
 
 /* ---------- panel ---------- */
 function panel(){
   const set=pcs(),nameEl=$('name'),alt=$('alt'),cx=$('ctx'),chips=$('chips'),reads=$('reads'),tip=$('tip');
-  if(!set.size){cx.textContent='Tocá notas o triángulos en la red';nameEl.textContent='—';alt.textContent='';chips.innerHTML='';tip.textContent='';reads.innerHTML='<li class="empty">Todavía no hay notas.</li>';return}
+  const tr=triad(),pl=$('plr');pl.classList.toggle('on',!!tr);
+  if(tr){const r=pcOf(tr.R[0],tr.R[1]),nm=tr.maj?{P:N[r]+'m',R:N[(r+9)%12]+'m',L:N[(r+4)%12]+'m'}:{P:N[r],R:N[(r+3)%12],L:N[(r+8)%12]};pl.querySelectorAll('button').forEach(b=>{b.innerHTML=`<b>${b.dataset.t}</b>→ ${nm[b.dataset.t]}`})}
+  if(!set.size){fret(null);cx.textContent='Tocá notas o triángulos en la red';nameEl.textContent='—';alt.textContent='';chips.innerHTML='';tip.textContent='';reads.innerHTML='<li class="empty">Todavía no hay notas.</li>';return}
   const all=readings(set),best=all[0],cur=root!==null?all.find(x=>x.root===root):best;
+  fret(cur);
   const order=[...set].sort((p,q)=>dn(cur.lab[md(p-cur.root,12)])-dn(cur.lab[md(q-cur.root,12)]));
   chips.innerHTML=order.map(p=>`<button type="button" class="chip${p===root?' on':''}" data-p="${p}">${N[p]}<small>${cur.lab[md(p-cur.root,12)]}</small></button>`).join('');
   tip.textContent=root===null?'Tocá una nota de acá para fijarla como tónica.':'Tocá la tónica de nuevo para soltarla.';
@@ -284,11 +340,56 @@ function panel(){
     return `<li><button type="button" data-p="${x.root}"><span>${x.name}</span><small>${d}</small></button></li>`}).join(''):'<li class="empty">—</li>';
 }
 
+function fret(cur){
+  const set=pcs(),open=[4,11,7,2,9,4],x0=34,fw=38,y0=16,sg=22;let h='';
+  [3,5,7,9].forEach(f=>h+=`<circle class="in" cx="${x0+(f-.5)*fw}" cy="${y0+2.5*sg}" r="5"/>`);
+  h+=`<circle class="in" cx="${x0+11.5*fw}" cy="${y0+1.5*sg}" r="5"/><circle class="in" cx="${x0+11.5*fw}" cy="${y0+3.5*sg}" r="5"/>`;
+  for(let f=0;f<=12;f++)h+=`<line${f?'':' class="nut"'} x1="${x0+f*fw}" y1="${y0}" x2="${x0+f*fw}" y2="${y0+5*sg}"/>`;
+  for(let i=0;i<6;i++)h+=`<line class="str" x1="${x0-24}" y1="${y0+i*sg}" x2="${x0+12*fw}" y2="${y0+i*sg}"/>`;
+  [3,5,7,9,12].forEach(f=>h+=`<text class="num" x="${x0+(f-.5)*fw}" y="${y0+5*sg+16}">${f}</text>`);
+  for(let i=0;i<6;i++)for(let f=0;f<=12;f++){
+    const p=(open[i]+f)%12;if(!set.has(p))continue;
+    const x=f?x0+(f-.5)*fw:x0-14,y=y0+i*sg,isR=cur&&p===cur.root&&root!==null,l=cur?cur.lab[md(p-cur.root,12)]:N[p];
+    h+=`<circle class="${isR?'r':'n'}" cx="${x}" cy="${y}" r="9.5"/><text${isR?' class="tr"':''} x="${x}" y="${y}">${l}</text>`;
+  }
+  $('fret').innerHTML=h;
+}
+function triad(){
+  const set=pcs();if(set.size!==3)return null;
+  if(sel.size===3)for(const[a,b]of sel.values())for(const maj of[true,false]){
+    const T=maj?[a,b+1]:[a+1,b-1];
+    if(sel.has(key(T[0],T[1]))&&sel.has(key(a+1,b)))return{R:[a,b],maj};
+  }
+  for(const r of set)for(const[maj,iv]of[[true,[4,7]],[false,[3,7]]])if(iv.every(i=>set.has((r+i)%12)))return{R:[...sel.values()].find(n=>pcOf(n[0],n[1])===r),maj};
+  return null;
+}
+function plr(t){
+  const tr=triad();if(!tr)return;
+  snap();
+  const[a,b]=tr.R,R=[a,b],T=tr.maj?[a,b+1]:[a+1,b-1],F=[a+1,b];let ns;
+  if(tr.maj)ns=t==='P'?[R,F,[a+1,b-1]]:t==='R'?[R,T,[a-1,b+1]]:[F,T,[a+1,b+1]];
+  else ns=t==='P'?[R,F,[a,b+1]]:t==='R'?[T,F,[a+2,b-1]]:[R,T,[a,b-1]];
+  if(!trail.length)trail.push(cen([R,T,F]));
+  sel.clear();ns.forEach(n=>sel.set(key(n[0],n[1]),n));
+  const st=pcs();root=[...st].find(r=>[[4,7],[3,7]].some(iv=>iv.every(i=>st.has((r+i)%12))));
+  pushTrail();update();ensureVisible();if(snd())playChord();
+}
+function ensureVisible(){
+  if(!sel.size||!W)return;
+  const[a,b]=cen([...sel.values()]),x=toX(a,b),y=toY(a,b);
+  if(x>W*.22&&x<W*.78&&y>H*.22&&y<H*.78)return;
+  const tx=W/2-x,ty=H/2-y,ox=view.ox,oy=view.oy;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){view.ox+=tx;view.oy+=ty;req();return}
+  const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/380),e=1-(1-k)**3;view.ox=ox+tx*e;view.oy=oy+ty*e;draw();if(k<1)requestAnimationFrame(step);else save()};
+  requestAnimationFrame(step);
+}
+
 /* ---------- estado ---------- */
 function snap(){hist.push({s:[...sel.values()],r:root});if(hist.length>200)hist.shift()}
-function update(){if(root!==null&&!pcs().has(root))root=null;req();panel();save()}
-function save(){try{const c=W?toLat(W/2,H/2):center0;localStorage.setItem('tonnetz1',JSON.stringify({s:[...sel.values()],r:root,S:view.S,c}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem('tonnetz1')||'null');if(!d)return;(d.s||[]).forEach(n=>sel.set(key(n[0],n[1]),[n[0],n[1]]));root=typeof d.r==='number'?d.r:null;if(d.S)view.S=Math.min(220,Math.max(26,d.S));if(d.c)center0=d.c}catch(e){}}
+function update(){if(root!==null&&!pcs().has(root))root=null;req();panel();piano();save()}
+function save(){try{const c=W?toLat(W/2,H/2):center0;localStorage.setItem('tonnetz1',JSON.stringify({s:[...sel.values()],r:root,S:view.S,c,k:keyS}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('tonnetz1')||'null');if(!d)return;(d.s||[]).forEach(n=>sel.set(key(n[0],n[1]),[n[0],n[1]]));root=typeof d.r==='number'?d.r:null;if(d.S)view.S=Math.min(220,Math.max(26,d.S));if(d.c)center0=d.c;if(typeof d.k==='number')keyS=d.k}catch(e){}}
 
 /* ---------- sonido ---------- */
 let AC=null;
@@ -302,12 +403,38 @@ function tone(m,t0,dur,vol){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
   o1.start(t);o2.start(t);o1.stop(t+dur+.05);o2.stop(t+dur+.05);
 }
-function playChord(){
-  const set=pcs();if(!set.size)return;
+function voicing(){
+  const set=pcs();if(!set.size)return[];
   const r=root!==null?root:readings(set)[0].root,A=analyze(r,set),base=48+r;
-  const notes=[...set].map(p=>{const iv=md(p-r,12),l=A.lab[iv]||'';return base+iv+(/9|11|13/.test(l)?12:0)}).sort((x,y)=>x-y);
-  const v=Math.min(.16,.5/notes.length);
-  notes.forEach((m,i)=>tone(m,i*.045,2.2,v));
+  return[...set].map(p=>{const iv=md(p-r,12),l=A.lab[iv]||'';return{m:base+iv+(/9|11|13/.test(l)?12:0),l}}).sort((x,y)=>x.m-y.m);
+}
+function playChord(){
+  const v=voicing();if(!v.length)return;
+  const vol=Math.min(.16,.5/v.length);
+  v.forEach((n,i)=>tone(n.m,i*.045,2.2,vol));
+}
+const BLK=[1,3,6,8,10];
+function piano(){
+  const box=$('pianoBox');if(box.hidden)return;
+  const v=voicing(),on=new Map(v.map(n=>[n.m,n.l]));
+  const lo=v.length?Math.floor(v[0].m/12)*12:48;let hi=v.length?Math.floor(v[v.length-1].m/12)*12+11:71;if(hi-lo<23)hi=lo+23;
+  const KW=24,KH=96,BW=15,BH=60,wx={};let h='',x=0;
+  for(let m=lo;m<=hi;m++){if(BLK.includes(m%12))continue;wx[m]=x;const o=on.has(m);
+    h+=`<rect data-m="${m}" class="w${o?' on':''}" x="${x+.5}" y=".5" width="${KW-1}" height="${KH}" rx="3"/>`;
+    if(o)h+=`<text x="${x+KW/2}" y="${KH-12}">${on.get(m)}</text>`;else if(m%12===0)h+=`<text class="lc" x="${x+KW/2}" y="${KH-11}">C${m/12-1}</text>`;
+    x+=KW}
+  for(let m=lo;m<=hi;m++){if(!BLK.includes(m%12))continue;const bx=wx[m-1]+KW-BW/2,o=on.has(m);
+    h+=`<rect data-m="${m}" class="b${o?' on':''}" x="${bx}" y=".5" width="${BW}" height="${BH}" rx="2"/>`;
+    if(o)h+=`<text class="lb" x="${bx+BW/2}" y="${BH-10}">${on.get(m)}</text>`}
+  const svg=$('piano');svg.setAttribute('viewBox',`0 0 ${x+1} ${KH+1}`);svg.innerHTML=h;
+  $('pianoCap').textContent=v.length?v.map(n=>N[n.m%12]+(Math.floor(n.m/12)-1)).join(' · '):'Elegí notas para verlas en el piano';
+}
+function togglePiano(force){
+  const box=$('pianoBox'),open=force===undefined?box.hidden:force;
+  box.hidden=!open;$('pianoBtn').setAttribute('aria-pressed',String(open));
+  $('hint').style.visibility=open?'hidden':'';
+  try{localStorage.setItem('tonnetzPiano',open?'1':'0')}catch(e){}
+  piano();
 }
 const snd=()=>$('oSnd').checked;
 
@@ -324,25 +451,42 @@ function click(x,y,shift){
   const h=hit(x,y);snap();
   if(!hintGone){hintGone=true;$('hint').classList.add('gone');try{localStorage.setItem('tonnetzHint','1')}catch(e){}}
   if(h.node){const[a,b]=h.node,k=key(a,b);if(sel.has(k))sel.delete(k);else{sel.set(k,h.node);if(snd())tone(60+pcOf(a,b),0,.9,.18)}}
-  else{if(!shift)sel.clear();h.tri.forEach(n=>sel.set(key(n[0],n[1]),n));if(!shift||root===null)root=h.root;update();if(snd())playChord();return}
+  else{if(!shift){sel.clear();trail=[]}h.tri.forEach(n=>sel.set(key(n[0],n[1]),n));if(!shift||root===null)root=h.root;update();if(snd())playChord();return}
   update();
 }
 function setRootNode(n){snap();const k=key(n[0],n[1]);if(!sel.has(k))sel.set(k,n);const p=pcOf(n[0],n[1]);root=root===p?null:p;update();if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
 function zoomAt(x,y,f){const S2=Math.min(220,Math.max(26,view.S*f));f=S2/view.S;view.ox=x-(x-view.ox)*f;view.oy=y-(y-view.oy)*f;view.S=S2}
-function place(r,ivs){
-  snap();
-  const[ca,cb]=toLat(W/2,H/2);let best=null,bd=Infinity;
-  for(let b=Math.floor(cb)-3;b<=Math.ceil(cb)+3;b++)for(let a=Math.floor(ca)-6;a<=Math.ceil(ca)+6;a++){if(pcOf(a,b)!==r)continue;const d=ldist(a-ca,b-cb);if(d<bd){bd=d;best=[a,b]}}
-  const placed=[best],left=[...new Set(ivs.filter(i=>i).map(i=>(r+i)%12))];
+function minD(n,list){let m=Infinity;for(const q of list){const d=ldist(n[0]-q[0],n[1]-q[1]);if(d<m)m=d}return m}
+function build(rn,r,ivs,prev){
+  const placed=[rn],left=[...new Set(ivs.filter(i=>i).map(i=>(r+i)%12))];
   while(left.length){
     let pick=null;
     for(const p of left)for(const[a0,b0]of placed)for(let db=-3;db<=3;db++)for(let da=-4;da<=4;da++){
       const a=a0+da,b=b0+db;if(pcOf(a,b)!==p)continue;
-      const d=ldist(da,db)+.001*ldist(a-best[0],b-best[1]);if(!pick||d<pick.d)pick={d,p,n:[a,b]};
+      const d=ldist(da,db)+(prev?.3*minD([a,b],prev):0)+.001*ldist(a-rn[0],b-rn[1]);
+      if(!pick||d<pick.d)pick={d,p,n:[a,b]};
     }
     placed.push(pick.n);left.splice(left.indexOf(pick.p),1);
   }
-  sel.clear();placed.forEach(n=>sel.set(key(n[0],n[1]),n));root=r;update();if(snd())playChord();
+  return placed;
+}
+function place(r,ivs,o={}){
+  if(!o.quiet)snap();
+  let placed;
+  if(o.prev&&o.prev.length){
+    const[ca,cb]=cen(o.prev),home=o.home||[ca,cb];let bestC=Infinity;
+    for(let b=Math.floor(cb)-4;b<=Math.ceil(cb)+4;b++)for(let a=Math.floor(ca)-6;a<=Math.ceil(ca)+6;a++){
+      if(pcOf(a,b)!==r)continue;
+      const ns=build([a,b],r,ivs,o.prev),c=cen(ns);
+      const cost=ns.reduce((t,n)=>t+minD(n,o.prev),0)+.15*ldist(c[0]-home[0],c[1]-home[1]);
+      if(cost<bestC-1e-9){bestC=cost;placed=ns}
+    }
+  }else{
+    const[ca,cb]=o.anchor||toLat(W/2,H/2);let best=null,bd=Infinity;
+    for(let b=Math.floor(cb)-3;b<=Math.ceil(cb)+3;b++)for(let a=Math.floor(ca)-6;a<=Math.ceil(ca)+6;a++){if(pcOf(a,b)!==r)continue;const d=ldist(a-ca,b-cb);if(d<bd){bd=d;best=[a,b]}}
+    placed=build(best,r,ivs,null);
+  }
+  sel.clear();placed.forEach(n=>sel.set(key(n[0],n[1]),n));root=r;update();if(!o.quiet){trail=[];req();if(snd())playChord()}
 }
 
 /* ---------- eventos ---------- */
@@ -384,14 +528,20 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Ma
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;snap();const p=+b.dataset.p;root=root===p?null:p;update()});
 $('reads').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;snap();root=+b.dataset.p;update()});
 $('play').addEventListener('click',playChord);
-$('clear').addEventListener('click',()=>{if(!sel.size)return;snap();sel.clear();root=null;update()});
+$('pianoBtn').addEventListener('click',()=>togglePiano());
+$('pianoX').addEventListener('click',()=>togglePiano(false));
+$('piano').addEventListener('click',e=>{const k=e.target.closest('[data-m]');if(k)tone(+k.dataset.m,0,.9,.18)});
+$('clear').addEventListener('click',()=>{trail=[];if(!sel.size){req();return}snap();sel.clear();root=null;update()});
 $('undo').addEventListener('click',()=>{const s=hist.pop();if(!s)return;sel=new Map(s.s.map(n=>[key(n[0],n[1]),n]));root=s.r;update()});
 $('center').addEventListener('click',()=>{view.S=84;setCenter(0,0);req();save()});
 ['oGhost','oTri'].forEach(id=>$(id).addEventListener('change',req));
 $('pRoot').innerHTML=N.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('pType').innerHTML=TYPES.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
-$('pGo').addEventListener('click',()=>place(+$('pRoot').value,TYPES[+$('pType').value][1]));
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
+$('pGo').addEventListener('click',()=>{place(+$('pRoot').value,TYPES[+$('pType').value][1])});
+$('plr').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)plr(b.dataset.t)});
+$('kSel').innerHTML='<option value="-1">Sin tonalidad</option>'+N.map((n,i)=>`<option value="${i}">${n} mayor</option>`).join('')+N.map((n,i)=>`<option value="${i+12}">${n} menor</option>`).join('');
+$('kSel').addEventListener('change',()=>{keyS=+$('kSel').value;req();save()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click();return}if(e.ctrlKey||e.metaKey||e.altKey||/SELECT|INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toUpperCase();if(k==='P'||k==='L'||k==='R')plr(k)});
 
 function resize(){
   const c=ready?toLat(W/2,H/2):center0;
@@ -411,8 +561,10 @@ if(hintGone)$('hint').classList.add('gone');
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 load();
+$('kSel').value=String(keyS);
 if(!sel.size){[[0,0],[1,0],[0,1]].forEach(n=>sel.set(key(n[0],n[1]),n));root=0}
 panel();
+try{if(localStorage.getItem('tonnetzPiano')==='1')togglePiano(true)}catch(e){}
 }
 </script>
 </body>

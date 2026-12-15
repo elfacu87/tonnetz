@@ -10,6 +10,10 @@ Red de notas interactiva e infinita para ver cómo se arman los acordes.
 - **Elegir un acorde y sumarle notas:** tocás un triángulo y queda fijada su tónica. Después sumás notas y el nombre se arma relativo a esa tónica (C → Cmaj7 → Cmaj9 → Cmaj13), con el grado de cada nota.
 - **Notas sueltas:** sin tónica fijada, muestra la lectura más simple y todas las demás posibles.
 - **Formas:** las notas vecinas se unen con líneas y las tríadas completas se rellenan. "Dibujar una forma" arma cualquier acorde o escala para comparar figuras (el °7 es una línea ↘, el aumentado una línea ↗).
+- **Transformaciones P, L, R:** sobre una tríada, voltean el triángulo a un vecino que comparte dos notas (P: C↔Cm, R: C↔Am, L: C↔Em) y dejan dibujado el camino.
+- **Tonalidad:** atenúa lo que queda fuera de la escala y numera los acordes (I, ii, iii, IV, V, vi).
+- **Guitarra:** diapasón (afinación estándar, trastes 0–12) con las notas marcadas por grado.
+- **Piano:** teclado con las notas tal como suenan al tocar el acorde.
 - **Sonido:** botón ▶ para escuchar el acorde.
 - Funciona sin conexión y se puede instalar como app (PWA).
 
@@ -22,6 +26,7 @@ Red de notas interactiva e infinita para ver cómo se arman los acordes.
 | Sumar o quitar nota | clic | tocar |
 | Elegir acorde | clic en un triángulo | tocar un triángulo |
 | Fijar tónica | clic derecho en una nota | mantener apretada una nota |
+| P, L, R | botones o teclas P, L, R | botones abajo del nombre |
 
 ## Instalar en el celular
 
