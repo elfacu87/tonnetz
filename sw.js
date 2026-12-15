@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin conexión una vez abierta.
-const VERSION = 'tonnetz-v2';
+const VERSION = 'tonnetz-v3';
 const CORE = [
   './',
   './index.html',
