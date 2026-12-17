@@ -14,6 +14,7 @@ Red de notas interactiva e infinita para ver cómo se arman los acordes.
 - **Tonalidad:** atenúa lo que queda fuera de la escala y numera los acordes (I, ii, iii, IV, V, vi).
 - **Guitarra:** diapasón (afinación estándar, trastes 0–12) con las notas marcadas por grado.
 - **Piano:** teclado con las notas tal como suenan al tocar el acorde.
+- **Tus acordes:** armás una progresión con desplegables (grado → tipo con extensiones → bajo → compás nuevo o el mismo), en 4/4, 3/4, 6/8, 2/4 o 12/8. Se reproduce en la red con sonido, tempo, repetición y metrónomo, muestra el análisis de grados (I vi7 ii9 V13…) y se transpone cambiando la tonalidad. También importa un cifrado escrito (`| C | Am7 | Dm9 G13 |`).
 - **Sonido:** botón ▶ para escuchar el acorde.
 - Funciona sin conexión y se puede instalar como app (PWA).
 
